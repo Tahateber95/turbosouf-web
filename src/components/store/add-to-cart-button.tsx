@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ShoppingCart, Check, Minus, Plus } from "lucide-react";
+import Link from "next/link";
+import { ShoppingCart, Check, Minus, Plus, Phone } from "lucide-react";
 import { useCartContext } from "@/lib/cart-context";
 import type { CartAddOn } from "@/lib/hooks/use-cart";
 
@@ -39,9 +40,10 @@ export function AddToCartButton({ product, showQuantity = false, className = "" 
 
   if (product.stockQuantity <= 0) {
     return (
-      <button disabled className={`flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-gray-100 text-gray-400 text-sm font-medium cursor-not-allowed ${className}`}>
-        Rupture de stock
-      </button>
+      <Link href="/contact" className={`flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-[var(--ts-primary-500)] hover:bg-[var(--ts-primary-600)] text-white text-sm font-semibold transition-colors ${className}`}>
+        <Phone className="h-4 w-4" />
+        Contacter pour une solution rapide
+      </Link>
     );
   }
 

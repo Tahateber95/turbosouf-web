@@ -3,6 +3,7 @@ import { Phone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ProductIllustration } from "@/components/store/product-illustration";
 import type { ProductListItem } from "@/lib/api";
+import { RENOVATION_FROM_PRICE_TTC } from "@/lib/format";
 
 function formatPrice(amount: number): string {
   return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(amount);
@@ -36,6 +37,7 @@ function getCategorySlug(name: string | null | undefined): string {
 }
 
 export function ProductCard({ product }: { product: ProductListItem }) {
+  const isRenovation = product.condition === "Refurbished";
   const hasDiscount = product.salePriceHT && product.salePriceHT < product.priceHT;
   const displayPrice = hasDiscount
     ? product.salePriceHT! * 1.2
@@ -136,6 +138,17 @@ export function ProductCard({ product }: { product: ProductListItem }) {
 
         {/* Price section */}
         <div className="flex items-end justify-between gap-2 mt-auto">
+          {isRenovation ? (
+            <div>
+              <span className="text-[10px] text-gray-400">À partir de</span>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-lg font-black text-[var(--ts-primary-900)]">
+                  {formatPrice(RENOVATION_FROM_PRICE_TTC)}
+                </span>
+                <span className="text-[10px] text-gray-400">TTC</span>
+              </div>
+            </div>
+          ) : (
           <div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-lg font-black text-[var(--ts-primary-900)]">
@@ -156,6 +169,7 @@ export function ProductCard({ product }: { product: ProductListItem }) {
               )}
             </div>
           </div>
+          )}
           {product.depositAmount && product.depositAmount > 0 && (
             <span className="text-[9px] text-amber-700 font-semibold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100 whitespace-nowrap">
               +{formatPrice(product.depositAmount)} consigne
@@ -163,8 +177,8 @@ export function ProductCard({ product }: { product: ProductListItem }) {
           )}
         </div>
 
-        {/* Out-of-stock contact CTA (all conditions except Refurbished) */}
-        {product.stockQuantity <= 0 && product.condition !== "Refurbished" && (
+        {/* Contact CTA: renovation is quoted per job, other conditions when out of stock */}
+        {(isRenovation || product.stockQuantity <= 0) && (
           <div className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-[var(--ts-primary-500)]">
             <Phone className="h-3 w-3 shrink-0" />
             Contacter pour une solution rapide

@@ -191,7 +191,8 @@ export function PdpAddToCart({
   const hasDeposit = !!depositAmount && depositAmount > 0;
   const isExchangeStandard = condition === "ExchangeStandard";
   const outOfStock = stockQuantity <= 0;
-  const showContactCta = outOfStock && condition !== "Refurbished";
+  // Renovation is quoted per job, so it always goes through contact instead of checkout
+  const showContactCta = outOfStock || condition === "Refurbished";
 
   const toggleAddOn = (id: string) => {
     setSelectedAddOnIds((prev) => {
@@ -214,7 +215,7 @@ export function PdpAddToCart({
   return (
     <div className="space-y-3">
       {/* Add-on options */}
-      {activeAddOns.length > 0 && (
+      {!showContactCta && activeAddOns.length > 0 && (
         <div className="space-y-2">
           {activeAddOns.map((addOn) => {
             const checked = selectedAddOnIds.has(addOn.id);
@@ -247,7 +248,7 @@ export function PdpAddToCart({
       )}
 
       {/* Consigne row — toggleable, styled like add-ons */}
-      {hasDeposit && isExchangeStandard && (
+      {!showContactCta && hasDeposit && isExchangeStandard && (
         <div
           className={`rounded-xl border-2 bg-white overflow-hidden transition-colors ${
             consigneEnabled ? "border-blue-500" : "border-gray-200"
@@ -289,7 +290,7 @@ export function PdpAddToCart({
         </div>
       )}
 
-      {/* Out-of-stock: contact CTA instead of add-to-cart */}
+      {/* Contact CTA instead of add-to-cart */}
       {showContactCta ? (
         <Link
           href="/contact"

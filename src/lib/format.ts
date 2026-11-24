@@ -5,6 +5,9 @@ export function formatPrice(amount: number): string {
   }).format(amount);
 }
 
+// "Je rénove mon turbo" is quoted per job: shown as "À partir de" and handled by contact, not checkout.
+export const RENOVATION_FROM_PRICE_TTC = 180;
+
 export function formatPriceHT(amount: number): string {
   return `${formatPrice(amount)} HT`;
 }

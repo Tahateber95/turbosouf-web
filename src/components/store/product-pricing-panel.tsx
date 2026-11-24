@@ -4,6 +4,7 @@ import { Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PdpAddToCart } from "@/components/store/pdp-add-to-cart";
 import type { ProductDetail, ProductAddOn } from "@/lib/api";
+import { RENOVATION_FROM_PRICE_TTC } from "@/lib/format";
 
 function formatPrice(amount: number): string {
   return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(amount);
@@ -17,6 +18,7 @@ interface Props {
 export function ProductPricingPanel({ product, addOns }: Props) {
   const installment = (product.priceTTC / 3).toFixed(2);
   const hasDiscount = product.salePriceHT && product.salePriceHT < product.priceHT;
+  const isRenovation = product.condition === "Refurbished";
 
   return (
     <div className="space-y-4">
@@ -30,6 +32,16 @@ export function ProductPricingPanel({ product, addOns }: Props) {
       )}
 
       {/* Price */}
+      {isRenovation ? (
+        <div>
+          <p className="text-sm text-gray-500">À partir de</p>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-black text-gray-900">{formatPrice(RENOVATION_FROM_PRICE_TTC)}</span>
+            <span className="text-xs text-gray-400">TTC</span>
+          </div>
+        </div>
+      ) : (
+      <>
       <div>
         {hasDiscount ? (
           <div className="flex items-baseline gap-2">
@@ -54,6 +66,8 @@ export function ProductPricingPanel({ product, addOns }: Props) {
       <p className="text-sm text-gray-500">
         ou <span className="font-semibold text-[#E85D26]">3× {installment} €</span> sans frais avec Alma
       </p>
+      </>
+      )}
 
       {/* Return instructions — Échange Standard only */}
       {product.condition === "ExchangeStandard" && product.returnInstructions && (
