@@ -81,7 +81,7 @@ const translations = {
         },
         {
           title: "Prix compétitifs",
-          desc: "Jusqu'à 50% d'économie par rapport au neuf, sans compromis sur la qualité. Paiement en 3x/4x sans frais.",
+          desc: "Jusqu'à 50% d'économie par rapport au neuf, sans compromis sur la qualité.",
         },
         {
           title: "Conseil expert",
@@ -220,7 +220,7 @@ const translations = {
         },
         {
           title: "Competitive prices",
-          desc: "Save up to 50% compared to new, with no compromise on quality. Pay in 3 or 4 instalments at no extra cost.",
+          desc: "Save up to 50% compared to new, with no compromise on quality.",
         },
         {
           title: "Expert advice",
@@ -359,7 +359,7 @@ const translations = {
         },
         {
           title: "Precios competitivos",
-          desc: "Ahorra hasta un 50% frente al nuevo, sin comprometer la calidad. Pago en 3 o 4 plazos sin recargo.",
+          desc: "Ahorra hasta un 50% frente al nuevo, sin comprometer la calidad.",
         },
         {
           title: "Asesoramiento experto",

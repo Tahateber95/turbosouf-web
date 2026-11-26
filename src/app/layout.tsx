@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | TurboSouf",
   },
   description:
-    "Spécialiste en turbos reconditionnés. Garantie 2 ans, livraison 24-48h, paiement 3x/4x sans frais.",
+    "Spécialiste en turbos reconditionnés. Garantie 2 ans, livraison 24-48h.",
   keywords: [
     "turbo reconditionné",
     "turbocompresseur",

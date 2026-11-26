@@ -16,7 +16,6 @@ interface Props {
 }
 
 export function ProductPricingPanel({ product, addOns }: Props) {
-  const installment = (product.priceTTC / 3).toFixed(2);
   const hasDiscount = product.salePriceHT && product.salePriceHT < product.priceHT;
   const isRenovation = product.condition === "Refurbished";
 
@@ -61,11 +60,6 @@ export function ProductPricingPanel({ product, addOns }: Props) {
           {formatPrice(product.priceHT)} HT · TVA {product.tvaRate}%
         </p>
       </div>
-
-      {/* Alma installment */}
-      <p className="text-sm text-gray-500">
-        ou <span className="font-semibold text-[#E85D26]">3× {installment} €</span> sans frais avec Alma
-      </p>
       </>
       )}
 

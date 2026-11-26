@@ -162,11 +162,6 @@ export function ProductCard({ product }: { product: ProductListItem }) {
             </div>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[10px] text-gray-400">TTC</span>
-              {displayPrice >= 50 && (
-                <span className="text-[9px] text-[var(--ts-primary-500)] font-semibold bg-[var(--ts-primary-500)]/5 px-1.5 py-0.5 rounded">
-                  3x {(displayPrice / 3).toFixed(0)}€ sans frais
-                </span>
-              )}
             </div>
           </div>
           )}

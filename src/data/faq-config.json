@@ -30,7 +30,7 @@
   {
     "category": "Paiement",
     "items": [
-      { "q": "Quels modes de paiement acceptez-vous ?", "a": "Carte bancaire (Visa, Mastercard), PayPal, et paiement en 3x ou 4x sans frais via Alma. Les professionnels peuvent egalement payer par virement bancaire." },
+      { "q": "Quels modes de paiement acceptez-vous ?", "a": "Nous acceptons le paiement par carte bancaire (Visa, Mastercard), de maniere securisee via Stripe." },
       { "q": "Le paiement est-il securise ?", "a": "Oui, tous les paiements sont securises par chiffrement SSL. Les paiements par carte sont traites par Stripe, leader mondial du paiement en ligne." }
     ]
   }
