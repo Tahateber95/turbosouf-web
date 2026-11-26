@@ -19,6 +19,12 @@ const CATEGORY_IMAGES: Record<string, string> = {
 
 const DEFAULT_IMAGE = "/images/turbo-default.jpg";
 const RENOVATION_IMAGE = "https://i.postimg.cc/cJSGrqBq/REN-TURBO.png";
+const CHRA_IMAGE = "/images/chra-default.jpg";
+
+const CONDITION_IMAGES: Record<string, string> = {
+  Refurbished: RENOVATION_IMAGE,
+  CartoucheChra: CHRA_IMAGE,
+};
 
 function getCategorySlug(categoryName: string | null | undefined): string {
   if (!categoryName) return "";
@@ -50,7 +56,7 @@ export function ProductIllustration({
   condition,
 }: ProductIllustrationProps) {
   const slug = getCategorySlug(categoryName);
-  const imageSrc = condition === "Refurbished" ? RENOVATION_IMAGE : (CATEGORY_IMAGES[slug] || DEFAULT_IMAGE);
+  const imageSrc = (condition && CONDITION_IMAGES[condition]) || CATEGORY_IMAGES[slug] || DEFAULT_IMAGE;
   const badge = conditionLabel(condition);
 
   return (
