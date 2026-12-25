@@ -406,6 +406,11 @@ export interface OrderDetail {
   hasRefurbishedItems: boolean;
   depositRefundedAt: string | null;
   depositRefundStripeId: string | null;
+  // Admin only
+  refundedTotal?: number;
+  refundableDeposit?: number;
+  refundableInvoiced?: number;
+  refunds?: OrderRefund[];
   returnShipment: {
     returnSkybillNumber: string | null;
     returnStatus: string;
@@ -420,6 +425,22 @@ export interface OrderDetail {
     receivedAt: string | null;
     hasLabel: boolean;
   } | null;
+}
+
+export type RefundReason = "Deposit" | "Product" | "Shipping" | "Goodwill" | "FullRefund" | "Other";
+
+export interface OrderRefund {
+  id: string;
+  amount: number;
+  depositAmount: number;
+  reason: RefundReason;
+  reasonLabel: string;
+  note: string | null;
+  stripeRefundId: string | null;
+  creditNoteId: string | null;
+  creditNoteNumber: string | null;
+  createdBy: string | null;
+  createdAt: string;
 }
 
 // --- Invoice types ---

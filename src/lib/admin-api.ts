@@ -26,6 +26,7 @@ import type {
   InvoiceDetail,
   BlogPostListItem,
   BlogPostDetail,
+  RefundReason,
 } from "@/lib/api";
 
 const API = CLIENT_API_URL;
@@ -274,8 +275,21 @@ export const adminUpdateOrderStatus = (id: string, status: string) =>
 export const adminRefundOrder = (id: string) =>
   adminFetch<void>(`/orders/${id}/refund`, { method: "POST" });
 
-export const adminConfirmReturn = (id: string) =>
-  adminFetch<{ depositRefundedAt: string; stripeRefundId: string | null }>(`/orders/${id}/confirm-return`, { method: "POST" });
+export const adminCreateRefund = (
+  id: string,
+  data: { amount: number; reason: Exclude<RefundReason, "FullRefund">; note?: string },
+) =>
+  adminFetch<{ id: string; amount: number; creditNoteId: string | null }>(`/orders/${id}/refunds`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+
+/** depositAmount omitted = refund all the consigne still refundable; 0 = keep it all. */
+export const adminConfirmReturn = (id: string, data?: { depositAmount?: number; note?: string }) =>
+  adminFetch<{ depositRefundedAt: string; stripeRefundId: string | null }>(`/orders/${id}/confirm-return`, {
+    method: "POST",
+    body: JSON.stringify(data ?? {}),
+  });
 
 export const adminRegenerateReturnLabel = (id: string) =>
   adminFetch<{ returnSkybill: string }>(`/orders/${id}/regenerate-return-label`, { method: "POST" });

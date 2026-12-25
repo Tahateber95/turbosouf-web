@@ -66,6 +66,9 @@ export function ReturnPanel({ order, onReturnConfirmed }: Props) {
   const [regenerating, setRegenerating] = useState(false);
   const [regeneratingInbound, setRegeneratingInbound] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const depositLeft = order.refundableDeposit ?? order.depositTotal;
+  const [depositAmount, setDepositAmount] = useState(depositLeft.toFixed(2));
+  const [depositNote, setDepositNote] = useState("");
 
   // Determine which flow this order is in
   const withConsigne = order.hasExchangeStandardItems && order.depositTotal > 0;
@@ -116,13 +119,25 @@ export function ReturnPanel({ order, onReturnConfirmed }: Props) {
     finally { setRegeneratingInbound(false); }
   };
 
+  const parsedDeposit = Number(depositAmount.replace(",", "."));
+  const depositValid = !withConsigne || (depositAmount.trim() !== "" && parsedDeposit >= 0 && parsedDeposit <= depositLeft);
+  const depositKept = withConsigne && depositValid ? depositLeft - parsedDeposit : 0;
+
   const handleConfirmReturn = async () => {
-    const depositLabel = order.depositTotal > 0 ? ` et rembourser la consigne de ${formatPrice(order.depositTotal)}` : "";
+    if (!depositValid) return;
+    const refunded = withConsigne ? parsedDeposit : 0;
+    const depositLabel = withConsigne
+      ? refunded > 0
+        ? ` et rembourser ${formatPrice(refunded)} de consigne${depositKept > 0 ? ` (${formatPrice(depositKept)} retenus)` : ""}`
+        : ` sans rembourser la consigne (${formatPrice(depositLeft)} retenus)`
+      : "";
     if (!window.confirm(`Confirmer la réception${depositLabel} ? Cette action est irréversible.`)) return;
     setConfirming(true);
     try {
-      await adminConfirmReturn(order.id);
-      toast.success("Réception confirmée" + (order.depositTotal > 0 ? ` — ${formatPrice(order.depositTotal)} remboursés` : ""));
+      await adminConfirmReturn(order.id, withConsigne
+        ? { depositAmount: refunded, note: depositNote.trim() || undefined }
+        : undefined);
+      toast.success("Réception confirmée" + (refunded > 0 ? ` — ${formatPrice(refunded)} remboursés` : ""));
       onReturnConfirmed();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Erreur lors de la confirmation"); }
     finally { setConfirming(false); }
@@ -266,7 +281,7 @@ export function ReturnPanel({ order, onReturnConfirmed }: Props) {
                     <span className="text-xs text-gray-500">Consigne</span>
                     <span className="text-xs font-semibold text-amber-700">
                       {formatPrice(order.depositTotal)}
-                      {isRefunded && <span className="ml-1.5 text-emerald-600 font-normal">· remboursée ✓</span>}
+                      {isRefunded && <span className="ml-1.5 text-emerald-600 font-normal">· traitée ✓</span>}
                     </span>
                   </div>
                 )}
@@ -284,7 +299,9 @@ export function ReturnPanel({ order, onReturnConfirmed }: Props) {
                   <div className="flex items-center gap-2 p-3 rounded-lg bg-purple-50 border border-purple-100">
                     <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
                     <div>
-                      <p className="text-xs font-semibold text-purple-700">Consigne remboursée</p>
+                      <p className="text-xs font-semibold text-purple-700">
+                        {depositLeft > 0 ? `Consigne traitée — ${formatPrice(depositLeft)} retenus` : "Consigne remboursée"}
+                      </p>
                       <p className="text-[11px] text-purple-600">{formatDate(order.depositRefundedAt)}</p>
                     </div>
                   </div>
@@ -306,8 +323,38 @@ export function ReturnPanel({ order, onReturnConfirmed }: Props) {
                     {regenerating ? "Régénération..." : "Régénérer l'étiquette retour"}
                   </button>
                 )}
+                {!rs.returnReceivedAt && !isRefunded && rs.returnStatus !== "NotRequired" && depositLeft > 0 && (
+                  <div className="space-y-2 p-3 rounded-lg bg-gray-50 border border-gray-100">
+                    <label className="block text-xs font-medium text-gray-700">
+                      Consigne à rembourser (max {formatPrice(depositLeft)})
+                    </label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="0.01"
+                      min="0"
+                      max={depositLeft}
+                      value={depositAmount}
+                      onChange={(e) => setDepositAmount(e.target.value)}
+                      className="w-full h-9 px-3 rounded-lg border border-gray-200 text-sm bg-white"
+                    />
+                    {depositKept > 0 && (
+                      <>
+                        <p className="text-[11px] text-amber-700">{formatPrice(depositKept)} de consigne retenus</p>
+                        <input
+                          type="text"
+                          value={depositNote}
+                          onChange={(e) => setDepositNote(e.target.value)}
+                          maxLength={500}
+                          placeholder="Motif (pièce incomplète, endommagée…)"
+                          className="w-full h-9 px-3 rounded-lg border border-gray-200 text-sm bg-white"
+                        />
+                      </>
+                    )}
+                  </div>
+                )}
                 {!rs.returnReceivedAt && !isRefunded && rs.returnStatus !== "NotRequired" && (
-                  <button onClick={handleConfirmReturn} disabled={confirming}
+                  <button onClick={handleConfirmReturn} disabled={confirming || !depositValid}
                     className="w-full h-9 flex items-center justify-center gap-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors disabled:opacity-50"
                   >
                     {confirming ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PackageCheck className="h-3.5 w-3.5" />}

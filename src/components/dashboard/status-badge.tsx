@@ -13,6 +13,7 @@ const STATUS_STYLES: Record<string, string> = {
   Completed: "bg-emerald-100 text-emerald-700",
   Cancelled: "bg-red-100 text-red-700",
   Refunded: "bg-gray-100 text-gray-700",
+  PartiallyRefunded: "bg-purple-100 text-purple-700",
   // Payments
   Paid: "bg-emerald-100 text-emerald-700",
   Failed: "bg-red-100 text-red-700",
@@ -42,6 +43,7 @@ const STATUS_LABELS: Record<string, string> = {
   Completed: "Terminée",
   Cancelled: "Annulée",
   Refunded: "Remboursée",
+  PartiallyRefunded: "Remb. partiel",
   Paid: "Payé",
   Failed: "Échoué",
   Submitted: "Soumise",
