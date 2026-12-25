@@ -353,6 +353,7 @@ export default function CheckoutPage() {
           items: items.map((i) => ({
             productId: i.productId,
             quantity: i.quantity,
+            withDeposit: !!i.depositAmount && i.depositAmount > 0,
             selectedAddOns: i.selectedAddOns.map((a) => ({ addOnId: a.id, quantity: 1 })),
           })),
           shippingAddress: {

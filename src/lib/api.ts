@@ -222,7 +222,7 @@ export interface Faq {
 
 // Checkout / Stripe types
 export interface CheckoutRequest {
-  items: { productId: string; quantity: number; selectedAddOns?: { addOnId: string; quantity: number }[] }[];
+  items: { productId: string; quantity: number; withDeposit?: boolean; selectedAddOns?: { addOnId: string; quantity: number }[] }[];
   shippingAddress: {
     fullName: string;
     street: string;
