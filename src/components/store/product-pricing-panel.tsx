@@ -17,6 +17,11 @@ interface Props {
 
 export function ProductPricingPanel({ product, addOns }: Props) {
   const hasDiscount = product.salePriceHT && product.salePriceHT < product.priceHT;
+  // The cart must use the discounted price, matching what checkout charges
+  const effectivePriceHT = hasDiscount ? product.salePriceHT! : product.priceHT;
+  const effectivePriceTTC = hasDiscount
+    ? product.salePriceHT! * (1 + product.tvaRate / 100)
+    : product.priceTTC;
   const isRenovation = product.condition === "Refurbished";
 
   return (
@@ -80,8 +85,8 @@ export function ProductPricingPanel({ product, addOns }: Props) {
         name={product.name}
         sku={product.sku}
         primaryImageUrl={product.primaryImageUrl}
-        priceHT={product.priceHT}
-        priceTTC={product.priceTTC}
+        priceHT={effectivePriceHT}
+        priceTTC={effectivePriceTTC}
         depositAmount={product.depositAmount}
         stockQuantity={product.stockQuantity}
         addOns={addOns}
