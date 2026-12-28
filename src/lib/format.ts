@@ -15,3 +15,16 @@ export function formatPriceHT(amount: number): string {
 export function cn(...classes: (string | undefined | null | false)[]): string {
   return classes.filter(Boolean).join(" ");
 }
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  Card: "Carte bancaire",
+  ApplePay: "Apple Pay",
+  GooglePay: "Google Pay",
+  PayPal: "PayPal",
+  BankTransfer: "Virement",
+  Stripe: "Stripe",
+};
+
+export function paymentMethodLabel(method: string | null | undefined): string {
+  return method ? PAYMENT_METHOD_LABELS[method] ?? method : "";
+}

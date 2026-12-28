@@ -5,7 +5,7 @@ const SETTINGS_SECTIONS = [
   { icon: Phone, label: "Informations de contact", desc: "Telephone, email, adresse, horaires", href: "/dashboard/parametres/contact" },
   { icon: Store, label: "Informations boutique", desc: "Nom, SIRET, mentions legales", href: "#" },
   { icon: Truck, label: "Livraison", desc: "Methodes de livraison et tarifs", href: "/dashboard/parametres/livraison" },
-  { icon: CreditCard, label: "Paiement", desc: "Configuration Stripe, PayPal, Alma", href: "#" },
+  { icon: CreditCard, label: "Paiement", desc: "Configuration Stripe (carte, Apple Pay, Google Pay)", href: "#" },
   { icon: Database, label: "Sage", desc: "Connexion et parametres de synchronisation", href: "#" },
   { icon: Mail, label: "Emails", desc: "Templates d'emails transactionnels", href: "#" },
   { icon: Users, label: "Utilisateurs", desc: "Gestion des comptes administrateurs", href: "#" },

@@ -350,6 +350,7 @@ export interface OrderListItem {
   customerEmail: string;
   status: string;
   paymentStatus: string;
+  paymentMethod?: string;
   totalTTC: number;
   itemCount: number;
   createdAt: string;
@@ -365,6 +366,7 @@ export interface OrderDetail {
   customerPhone: string | null;
   status: string;
   paymentStatus: string;
+  paymentMethod?: string;
   totalHT: number;
   totalTVA: number;
   totalTTC: number;

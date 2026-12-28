@@ -11,6 +11,7 @@ import { OrderStatusUpdater } from "@/components/dashboard/order-status-updater"
 import { ShipmentPanel } from "@/components/dashboard/shipment-panel";
 import { ReturnPanel } from "@/components/dashboard/return-panel";
 import { RefundPanel } from "@/components/dashboard/refund-panel";
+import { paymentMethodLabel } from "@/lib/format";
 
 function formatPrice(n: number) { return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n); }
 function formatDate(iso: string) { return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
@@ -131,6 +132,12 @@ export default function OrderDetailPage({ params }: Props) {
                 <span>Total TTC</span>
                 <span>{formatPrice(order.totalTTC)}</span>
               </div>
+              {order.paymentMethod && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Moyen de paiement</span>
+                  <span className="font-medium">{paymentMethodLabel(order.paymentMethod)}</span>
+                </div>
+              )}
             </div>
           </div>
 

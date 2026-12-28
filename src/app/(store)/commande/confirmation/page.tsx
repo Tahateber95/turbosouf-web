@@ -3,7 +3,9 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, ArrowRight, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, ArrowRight, Loader2, XCircle, Clock } from "lucide-react";
+import { stripePromise } from "@/components/store/stripe-provider";
+import { useCartContext } from "@/lib/cart-context";
 
 export default function OrderConfirmationPage() {
   return (
@@ -19,25 +21,42 @@ export default function OrderConfirmationPage() {
 
 function ConfirmationContent() {
   const searchParams = useSearchParams();
+  const { clearCart } = useCartContext();
   const paymentIntent = searchParams.get("payment_intent");
+  const clientSecret = searchParams.get("payment_intent_client_secret");
   const redirectStatus = searchParams.get("redirect_status");
 
-  const [status, setStatus] = useState<"loading" | "success" | "failed">(
+  // No payment_intent: the payment was confirmed on the checkout page, which already cleared the cart
+  const [status, setStatus] = useState<"loading" | "success" | "processing" | "failed">(
     paymentIntent ? "loading" : "success"
   );
 
+  // Back from a redirect (PayPal, 3-D Secure…): ask Stripe for the real status
   useEffect(() => {
     if (!paymentIntent) return;
-    // If Stripe redirected here, check the status
-    if (redirectStatus === "succeeded") {
-      setStatus("success");
-    } else if (redirectStatus === "failed") {
-      setStatus("failed");
+    let cancelled = false;
+
+    const apply = (paymentStatus: string | undefined) => {
+      if (cancelled) return;
+      if (paymentStatus === "succeeded" || paymentStatus === "processing") {
+        clearCart();
+        setStatus(paymentStatus === "succeeded" ? "success" : "processing");
+      } else {
+        setStatus("failed");
+      }
+    };
+
+    if (!clientSecret) {
+      apply(redirectStatus ?? undefined);
     } else {
-      // processing or requires_action — treat as success for now
-      setStatus("success");
+      stripePromise
+        .then((stripe) => stripe?.retrievePaymentIntent(clientSecret))
+        .then((result) => apply(result?.paymentIntent?.status ?? redirectStatus ?? undefined))
+        .catch(() => apply(redirectStatus ?? undefined));
     }
-  }, [paymentIntent, redirectStatus]);
+
+    return () => { cancelled = true; };
+  }, [paymentIntent, clientSecret, redirectStatus, clearCart]);
 
   if (status === "loading") {
     return (
@@ -63,6 +82,29 @@ function ConfirmationContent() {
             className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--ts-primary-500)] hover:bg-[var(--ts-primary-600)] text-white font-semibold rounded-lg transition-colors"
           >
             Retour au panier
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "processing") {
+    return (
+      <div className="bg-gray-50 min-h-screen flex items-center justify-center px-4 py-16">
+        <div className="max-w-md w-full text-center">
+          <div className="w-20 h-20 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-6">
+            <Clock className="h-10 w-10 text-amber-600" />
+          </div>
+          <h1 className="text-2xl font-black text-gray-900 mb-2">Paiement en cours de validation</h1>
+          <p className="text-gray-500 mb-6">
+            Votre commande est enregistrée. Vous recevrez un email de confirmation dès que le paiement sera validé.
+          </p>
+          <Link
+            href="/compte/commandes"
+            className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--ts-primary-500)] hover:bg-[var(--ts-primary-600)] text-white font-semibold rounded-lg transition-colors"
+          >
+            Voir mes commandes
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>

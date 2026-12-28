@@ -30,7 +30,7 @@
   {
     "category": "Paiement",
     "items": [
-      { "q": "Quels modes de paiement acceptez-vous ?", "a": "Nous acceptons le paiement par carte bancaire (Visa, Mastercard), de maniere securisee via Stripe." },
+      { "q": "Quels modes de paiement acceptez-vous ?", "a": "Nous acceptons la carte bancaire (Visa, Mastercard, CB), Apple Pay et Google Pay, de maniere securisee via Stripe." },
       { "q": "Le paiement est-il securise ?", "a": "Oui, tous les paiements sont securises par chiffrement SSL. Les paiements par carte sont traites par Stripe, leader mondial du paiement en ligne." }
     ]
   }

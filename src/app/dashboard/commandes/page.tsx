@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Loader2, Search, RotateCcw } from "lucide-re
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { adminGetOrders } from "@/lib/admin-api";
 import type { OrderListItem } from "@/lib/api";
+import { paymentMethodLabel } from "@/lib/format";
 
 const PAGE_SIZE = 25;
 
@@ -129,7 +130,12 @@ export default function OrdersPage() {
                       <td className="px-5 py-3 text-center text-gray-600">{o.itemCount}</td>
                       <td className="px-5 py-3 text-right font-semibold">{formatPrice(o.totalTTC)}</td>
                       <td className="px-5 py-3"><StatusBadge status={o.status} /></td>
-                      <td className="px-5 py-3"><StatusBadge status={o.paymentStatus} /></td>
+                      <td className="px-5 py-3">
+                        <StatusBadge status={o.paymentStatus} />
+                        {o.paymentMethod && o.paymentMethod !== "Stripe" && (
+                          <p className="text-[11px] text-gray-400 mt-0.5">{paymentMethodLabel(o.paymentMethod)}</p>
+                        )}
+                      </td>
                       <td className="px-5 py-3 text-gray-500">{formatDate(o.createdAt)}</td>
                       <td className="px-5 py-3">
                         <Link href={`/dashboard/commandes/${o.id}`} className="text-xs font-medium text-[var(--ts-primary-500)] hover:underline">
