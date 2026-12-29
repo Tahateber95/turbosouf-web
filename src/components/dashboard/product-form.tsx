@@ -106,7 +106,7 @@ export function ProductForm({ mode, product, categories, brands, makes }: Props)
   }, []);
   const [loadingEngines, setLoadingEngines] = useState(false);
 
-  const { register, handleSubmit, control, setValue, watch, formState: { errors } } = useForm<ProductFormData>({
+  const { register, handleSubmit, control, setValue, getValues, watch, formState: { errors } } = useForm<ProductFormData>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(productSchema) as any,
     defaultValues: product && mode === "edit" ? {
@@ -183,6 +183,15 @@ export function ProductForm({ mode, product, categories, brands, makes }: Props)
       addOns: [],
     },
   });
+
+  // The conditions arrive after the form has set the select's value, when its option did not exist yet,
+  // so the browser showed the placeholder. Set the value again once the options are there.
+  useEffect(() => {
+    if (availableConditions.length > 0)
+      setValue("condition", getValues("condition"));
+  }, [availableConditions, setValue, getValues]);
+
+  const currentCondition = product?.condition;
 
   const { fields: imageFields, append: addImage, remove: removeImage } = useFieldArray({ control, name: "images" });
   const { fields: attrFields, append: addAttr, remove: removeAttr } = useFieldArray({ control, name: "attributes" });
@@ -346,6 +355,10 @@ export function ProductForm({ mode, product, categories, brands, makes }: Props)
               {availableConditions.map(c => (
                 <option key={c.code} value={c.code}>{c.label}</option>
               ))}
+              {/* Keep a state that is no longer in the list, rather than silently blanking it */}
+              {currentCondition && availableConditions.length > 0 && !availableConditions.some(c => c.code === currentCondition) && (
+                <option value={currentCondition}>{currentCondition}</option>
+              )}
             </select>
             {errors.condition && <p className="text-xs text-red-500 mt-1">{errors.condition.message}</p>}
           </div>

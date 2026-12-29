@@ -155,6 +155,10 @@ export async function adminUploadProductImage(file: File): Promise<string> {
 }
 
 // Products
+/** Drafts included, unlike the public product endpoint. */
+export const adminGetProductBySlug = (slug: string) =>
+  adminFetch<ProductDetail>(`/products/admin/${encodeURIComponent(slug)}`);
+
 export const adminGetProductsList = (params: URLSearchParams) =>
   adminFetch<{ items: ProductListItem[]; totalCount: number; page: number; pageSize: number }>(
     `/products/admin-list?${params.toString()}`
