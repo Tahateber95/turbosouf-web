@@ -2,7 +2,7 @@ import { Truck, CreditCard, ShieldCheck, RotateCcw } from "lucide-react";
 
 const TRUST_ITEMS = [
   { icon: Truck, title: "Livraison 24-48h", desc: "Expédition rapide en France" },
-  { icon: CreditCard, title: "Paiement sécurisé", desc: "Carte, Apple Pay, Google Pay" },
+  { icon: CreditCard, title: "Paiement sécurisé", desc: "Carte, Apple Pay, Google Pay, PayPal" },
   { icon: ShieldCheck, title: "Garantie 2 ans", desc: "Sur tous nos turbos" },
   { icon: RotateCcw, title: "Rétractation 14 jours", desc: "Sous certaines conditions" },
 ];
